@@ -71,15 +71,7 @@
   "https://artha.link/@eanxt/jobs/staff-dba-ansr-summit-gurgaon-e67c555b",
   "https://artha.link/@eanxt/jobs/senior-staff-software-engineer-ansr-summit-gurgaon-3c379884",
   "https://artha.link/@eanxt/jobs/staff-network-engineer-ansr-summit-gurgaon-8d92d009",
-  "https://artha.link/@eanxt/jobs/sr-staff-sdet-ansr-summit-gurgaon-5b6eae16",
-  "https://artha.link/@eanxt/jobs/customer-relations-officer-gbs-dubai-gh-zi-b-d-765c430d",
-  "https://artha.link/@eanxt/jobs/account-payable-specialist-hyderabad-ideagen-hyderabad-be82fbbe",
-  "https://artha.link/@eanxt/jobs/director-of-engineering-database-ideagen-hyderabad-93efeb2a",
-  "https://artha.link/@eanxt/jobs/lead-engineer-database-hyderabad-ideagen-hyderabad-591c647a",
-  "https://artha.link/@eanxt/jobs/lead-platform-engineer-ops-hyderabad-ideagen-hyderabad-a84c1136",
-  "https://artha.link/@eanxt/jobs/lead-software-engineer-application-ideagen-hyderabad-8345a3b0",
-  "https://artha.link/@eanxt/jobs/operational-analytics-specialist-ideagen-hyderabad-c5fd7d3b",
-  "https://artha.link/@eanxt/jobs/lead-software-engineer-java-hyderabad-ideagen-hyderabad-330400ae"
+  "https://artha.link/@eanxt/jobs/sr-staff-sdet-ansr-summit-gurgaon-5b6eae16"
 ];
   let jobQueue = DEFAULT_QUEUE;
   let batchSize = 50;
