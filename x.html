@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Artha X Poster • iOS Suite</title>
+  <title>Artha X Poster • Global Jobs iOS Suite</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -59,13 +59,13 @@
           <div>
             <h1 class="text-[17px] font-bold text-slate-900 tracking-tight leading-none flex items-center gap-1.5">
               <span>Artha X Poster</span>
-              <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">TRENDING</span>
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800">GLOBAL</span>
             </h1>
-            <p class="text-[11px] text-[#8e8e93] font-medium mt-0.5">Share High-Yield India Jobs on X</p>
+            <p class="text-[11px] text-[#8e8e93] font-medium mt-0.5">All Countries &amp; All Job Categories</p>
           </div>
         </div>
 
-        <!-- Quick Live Posted Value Pill -->
+        <!-- Quick Live Posted Pill -->
         <button onclick="switchTab('profile')" class="flex items-center gap-1.5 bg-slate-900 hover:bg-black text-white px-2.5 py-1 rounded-full transition spring-press cursor-pointer shadow-xs">
           <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
           <span class="text-xs font-black" id="header-posted-badge">0 Posted</span>
@@ -91,30 +91,39 @@
       <!-- ============================================================== -->
       <section id="view-available" class="block">
         
-        <!-- iOS Search Bar -->
-        <div class="relative mb-3">
-          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <!-- iOS Search + Country Filter Row -->
+        <div class="flex items-center gap-2 mb-3">
+          <div class="relative flex-1">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <input type="text" id="search-input" placeholder="Search role, company, city..." class="w-full pl-9 pr-8 py-2.5 text-[14px] bg-slate-200/60 focus:bg-white border border-transparent focus:border-slate-400 rounded-2xl outline-hidden transition text-slate-900 placeholder:text-slate-400 font-medium">
+            <button id="clear-search-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 hidden cursor-pointer">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+            </button>
           </div>
-          <input type="text" id="search-input" placeholder="Search role, company, or city..." class="w-full pl-9 pr-9 py-2.5 text-[14px] bg-slate-200/60 focus:bg-white border border-transparent focus:border-slate-400 rounded-2xl outline-hidden transition text-slate-900 placeholder:text-slate-400 font-medium">
-          <button id="clear-search-btn" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 hidden cursor-pointer">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
-          </button>
+
+          <select id="country-filter" class="py-2.5 px-3 text-xs font-bold bg-white border border-slate-200/80 rounded-2xl outline-hidden text-slate-700 max-w-[125px] cursor-pointer">
+            <option value="">🌍 All</option>
+          </select>
         </div>
 
         <!-- Filter Chips (Horizontal Scrollable) -->
         <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-2 mb-3 text-xs font-semibold">
           <button id="filter-chip-all" onclick="setCategoryFilter('all')" class="px-3.5 py-1.5 rounded-full bg-slate-900 text-white whitespace-nowrap spring-press transition shadow-xs cursor-pointer">
-            All Openings
+            All Jobs
           </button>
-          <button id="filter-chip-high" onclick="setCategoryFilter('high')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200/80 whitespace-nowrap spring-press transition hover:bg-slate-50 cursor-pointer">
-            🔥 Top CPC
+          <button id="filter-chip-paid" onclick="setCategoryFilter('paid')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200/80 whitespace-nowrap spring-press transition hover:bg-slate-50 cursor-pointer">
+            💰 CPC / CPA
+          </button>
+          <button id="filter-chip-remote" onclick="setCategoryFilter('remote')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200/80 whitespace-nowrap spring-press transition hover:bg-slate-50 cursor-pointer">
+            🌐 Remote
           </button>
           <button id="filter-chip-tech" onclick="setCategoryFilter('tech')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200/80 whitespace-nowrap spring-press transition hover:bg-slate-50 cursor-pointer">
-            💻 Tech & Eng
+            💻 Tech &amp; Eng
           </button>
-          <button id="filter-chip-design" onclick="setCategoryFilter('design')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200/80 whitespace-nowrap spring-press transition hover:bg-slate-50 cursor-pointer">
-            🎨 Design & Biz
+          <button id="filter-chip-biz" onclick="setCategoryFilter('biz')" class="px-3.5 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200/80 whitespace-nowrap spring-press transition hover:bg-slate-50 cursor-pointer">
+            📈 Biz &amp; Design
           </button>
         </div>
 
@@ -129,12 +138,19 @@
         </div>
 
         <!-- Available Empty State -->
-        <div id="available-empty-state" class="hidden py-16 text-center">
+        <div id="available-empty-state" class="hidden py-14 text-center">
           <div class="w-16 h-16 rounded-full bg-slate-200 text-slate-800 mx-auto flex items-center justify-center text-3xl mb-3 shadow-inner">
             𝕏
           </div>
-          <h3 class="text-base font-bold text-slate-800">All Caught Up!</h3>
-          <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">You have posted all matching jobs on X. Check the Posted tab to review or re-share them.</p>
+          <h3 id="empty-state-title" class="text-base font-bold text-slate-800">All Caught Up!</h3>
+          <p id="empty-state-desc" class="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
+            You have posted all matching jobs on X. Check the Posted tab to review or re-share them.
+          </p>
+          <div id="empty-import-cta" class="hidden mt-4">
+            <button onclick="document.getElementById('import-json-input').click()" class="px-4 py-2 rounded-2xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition spring-press cursor-pointer shadow-sm">
+              Import jobs_all.json
+            </button>
+          </div>
         </div>
       </section>
 
@@ -151,7 +167,7 @@
             <span class="bg-white/15 px-2 py-0.5 rounded-full text-[10px]" id="posted-count-badge">0 Posted</span>
           </div>
           <div class="text-3xl font-black mt-2 tracking-tight" id="posted-value-total">$0.000</div>
-          <div class="text-xs text-slate-300 mt-0.5">Total CPC value shared with your X audience</div>
+          <div class="text-xs text-slate-300 mt-0.5">Total CPC/CPA value shared with your X audience</div>
 
           <div class="mt-4 pt-3 border-t border-white/15 flex items-center justify-between text-xs font-semibold">
             <span class="text-sky-300">Status: Shared with Trending Tags</span>
@@ -195,11 +211,11 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">
               <h2 class="text-lg font-black text-slate-900 truncate">X Job Broadcaster</h2>
-              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">CREATOR</span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">GLOBAL</span>
             </div>
-            <p class="text-xs text-slate-500 truncate mt-0.5">India High-CPC Job Feed Publisher</p>
+            <p class="text-xs text-slate-500 truncate mt-0.5">All Countries &amp; All Job Types</p>
             <div class="flex items-center gap-2 text-[11px] text-slate-400 mt-1 font-medium">
-              <span>📍 Pan-India</span>
+              <span id="profile-country-count">🌍 0 Countries</span>
               <span>•</span>
               <span class="text-emerald-600 font-bold">Auto-Hashtags On</span>
             </div>
@@ -212,27 +228,27 @@
           
           <div class="grid grid-cols-2 gap-3 mb-4">
             <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-              <div class="text-[11px] font-semibold text-slate-400">Posted Value</div>
-              <div class="text-2xl font-black text-emerald-600 mt-0.5" id="profile-total-value">$0.000</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Shared CPC rate sum</div>
-            </div>
-
-            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
               <div class="text-[11px] font-semibold text-slate-400">Posts Shared</div>
               <div class="text-2xl font-black text-slate-900 mt-0.5" id="profile-posted-count">0</div>
               <div class="text-[10px] text-slate-400 mt-0.5">Published to X</div>
             </div>
 
             <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-              <div class="text-[11px] font-semibold text-slate-400">Avg CPC / Post</div>
-              <div class="text-xl font-black text-slate-800 mt-0.5" id="profile-avg-value">$0.000</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Per shared job</div>
+              <div class="text-[11px] font-semibold text-slate-400">Posted Value</div>
+              <div class="text-2xl font-black text-emerald-600 mt-0.5" id="profile-total-value">$0.000</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Shared CPC/CPA sum</div>
             </div>
 
             <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
-              <div class="text-[11px] font-semibold text-slate-400">Queue Value</div>
-              <div class="text-xl font-black text-sky-600 mt-0.5" id="profile-potential-value">$0.000</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Remaining to post</div>
+              <div class="text-[11px] font-semibold text-slate-400">Queue Remaining</div>
+              <div class="text-xl font-black text-sky-600 mt-0.5" id="profile-remaining-count">0</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Ready to post</div>
+            </div>
+
+            <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+              <div class="text-[11px] font-semibold text-slate-400">Data Source</div>
+              <div class="text-sm font-black text-slate-800 mt-1.5 truncate" id="profile-data-source">jobs_all.json</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Separate global feed</div>
             </div>
           </div>
 
@@ -250,37 +266,37 @@
 
         <!-- Trending Hashtag Pack Info -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs">
-          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Active Trending Hashtags</div>
-          <p class="text-xs text-slate-500 mb-3">Automatically attached to every X post based on job role &amp; city:</p>
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Dynamic Trending Hashtags</div>
+          <p class="text-xs text-slate-500 mb-3">Automatically tailored per post using the job's country, city, and role:</p>
           <div class="flex flex-wrap gap-1.5">
             <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200/70">#Hiring</span>
-            <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200/70">#JobsInIndia</span>
             <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200/70">#JobAlert</span>
+            <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200/70">#GlobalJobs</span>
+            <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200/70">#RemoteJobs</span>
             <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200/70">#TechJobs</span>
-            <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200/70">#BengaluruJobs</span>
-            <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200/70">#HyderabadJobs</span>
             <span class="text-[11px] font-bold bg-sky-50 text-sky-700 px-2.5 py-1 rounded-full border border-sky-200/70">#Careers</span>
           </div>
         </div>
 
         <!-- Account / LocalStorage Management (iOS List Style) -->
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
-          <div class="px-5 pt-4 pb-2 text-xs font-bold text-slate-400 uppercase tracking-wider">Preferences &amp; Data</div>
+          <div class="px-5 pt-4 pb-2 text-xs font-bold text-slate-400 uppercase tracking-wider">Data &amp; Feed Controls</div>
 
           <div class="divide-y divide-slate-100 text-sm">
-            <!-- Reset Button -->
-            <button onclick="openModal()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-rose-50/50 transition spring-press cursor-pointer group">
+            <!-- Import JSON File -->
+            <button onclick="document.getElementById('import-json-input').click()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition spring-press cursor-pointer">
               <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                 </div>
                 <div>
-                  <div class="font-bold text-rose-600 group-hover:text-rose-700">Clear Posted History</div>
-                  <div class="text-[11px] text-slate-400">Wipe LocalStorage and restore all jobs</div>
+                  <div class="font-bold text-slate-800">Import Jobs JSON</div>
+                  <div class="text-[11px] text-slate-400">Load any jobs_all.json file directly</div>
                 </div>
               </div>
               <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
             </button>
+            <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
 
             <!-- Export Button -->
             <button onclick="exportPostedLedger()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition spring-press cursor-pointer">
@@ -296,6 +312,20 @@
               <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
             </button>
 
+            <!-- Reset Button -->
+            <button onclick="openModal()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-rose-50/50 transition spring-press cursor-pointer group">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </div>
+                <div>
+                  <div class="font-bold text-rose-600 group-hover:text-rose-700">Clear Posted History</div>
+                  <div class="text-[11px] text-slate-400">Wipe LocalStorage and restore all jobs</div>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
             <!-- Switch to Apply Portal -->
             <a href="index.html" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition spring-press">
               <div class="flex items-center gap-3">
@@ -304,7 +334,7 @@
                 </div>
                 <div>
                   <div class="font-bold text-slate-800">Open Job Applier Portal</div>
-                  <div class="text-[11px] text-slate-400">Switch to index.html (Apply Mode)</div>
+                  <div class="text-[11px] text-slate-400">Switch to index.html (India CPC Apply Mode)</div>
                 </div>
               </div>
               <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
@@ -313,7 +343,7 @@
         </div>
 
         <div class="text-center text-[11px] text-slate-400 py-2">
-          Artha X Poster v1.0 • Trending Job Broadcaster
+          Artha X Poster v1.1 • Global Feed (jobs_all.json)
         </div>
       </section>
 
@@ -386,20 +416,78 @@
     <span id="toast-message">Notification</span>
   </div>
 
-  <!-- Embedded fallback script (Instant file:// load) -->
-  <script src="jobs_data.js"></script>
+  <!-- Dedicated Global All-Jobs Offline Loader -->
+  <script src="jobs_all_data.js"></script>
 
   <!-- Application Logic -->
   <script>
     const STORAGE_KEY = "__PORTAL_POSTED_X_JOBS__";
+    const CUSTOM_FEED_KEY = "__PORTAL_X_CUSTOM_JOBS_CACHE__";
     let allJobs = [];
     let currentTab = "available"; // 'available', 'posted', 'profile'
-    let currentCategory = "all";   // 'all', 'high', 'tech', 'design'
+    let currentCategory = "all";   // 'all', 'paid', 'remote', 'tech', 'biz'
+    let selectedCountry = "";
 
     // Pagination state
     let availablePage = 1;
     let postedPage = 1;
     const PAGE_SIZE = 10;
+
+    const COUNTRY_NAMES = {
+      IN: "India",
+      US: "USA",
+      GB: "UK",
+      UK: "UK",
+      DE: "Germany",
+      CA: "Canada",
+      AU: "Australia",
+      SG: "Singapore",
+      AE: "UAE",
+      NL: "Netherlands",
+      FR: "France",
+      ES: "Spain",
+      IT: "Italy",
+      JP: "Japan",
+      BR: "Brazil",
+      IE: "Ireland"
+    };
+
+    const COUNTRY_HASHTAGS = {
+      IN: "#JobsInIndia",
+      US: "#USAJobs",
+      GB: "#UKJobs",
+      UK: "#UKJobs",
+      DE: "#GermanyJobs",
+      CA: "#CanadaJobs",
+      AU: "#AustraliaJobs",
+      SG: "#SingaporeJobs",
+      AE: "#UAEJobs",
+      NL: "#NetherlandsJobs",
+      FR: "#FranceJobs"
+    };
+
+    function getCountryCode(job) {
+      const c = (job.country || "").trim();
+      if (!c) return "";
+      if (c.length === 2) return c.toUpperCase();
+      const match = Object.entries(COUNTRY_NAMES).find(([, name]) => name.toLowerCase() === c.toLowerCase());
+      return match ? match[0] : c;
+    }
+
+    function formatCountryLabel(countryVal) {
+      if (!countryVal) return "";
+      const code = countryVal.trim().toUpperCase();
+      return COUNTRY_NAMES[code] || countryVal;
+    }
+
+    function formatLocation(job) {
+      const countryLabel = formatCountryLabel(job.country);
+      const parts = [job.city, job.state, countryLabel].filter(Boolean);
+      const deduped = [...new Set(parts.map(p => p.trim()))];
+      if (deduped.length > 0) return deduped.join(", ");
+      if (job.work_mode && job.work_mode.toLowerCase().includes("remote")) return "Remote (Global)";
+      return "Global / Remote";
+    }
 
     // Local Storage helpers
     function getPostedJobsMap() {
@@ -420,41 +508,55 @@
       }
     }
 
-    // Generate smart trending hashtags for X
+    // Generate smart trending hashtags for X across any country and role
     function getTrendingHashtags(job) {
-      const tags = ["#Hiring", "#JobsInIndia"];
+      const tags = ["#Hiring"];
+      const code = getCountryCode(job);
       const city = (job.city || "").trim();
       const title = (job.title || "").toLowerCase();
+      const workMode = (job.work_mode || "").toLowerCase();
 
-      // City trending hashtag
-      if (city) {
-        const cleanCity = city.replace(/[^a-zA-Z]/g, "");
-        if (cleanCity) tags.push(`#${cleanCity}Jobs`);
+      if (code && COUNTRY_HASHTAGS[code]) {
+        tags.push(COUNTRY_HASHTAGS[code]);
+      } else if (workMode.includes("remote") || title.includes("remote")) {
+        tags.push("#RemoteJobs");
+      } else {
+        tags.push("#GlobalJobs");
       }
 
-      // Role trending hashtag
-      if (/software|engineer|developer|sdet|fullstack|backend|frontend|oracle|rms/.test(title)) {
+      if (city) {
+        const cleanCity = city.replace(/[^a-zA-Z]/g, "");
+        if (cleanCity && cleanCity.length <= 16) {
+          tags.push(`#${cleanCity}Jobs`);
+        }
+      }
+
+      if (/software|engineer|developer|sdet|fullstack|backend|frontend|oracle|rms|devops|cloud|sre/.test(title)) {
         tags.push("#TechJobs");
       } else if (/data|ai|ml|analyst|analytics/.test(title)) {
         tags.push("#DataJobs");
-      } else if (/design|graphic|ui|ux/.test(title)) {
+      } else if (/design|graphic|ui|ux|creative/.test(title)) {
         tags.push("#DesignJobs");
       } else if (/qa|quality|test/.test(title)) {
         tags.push("#QAJobs");
-      } else if (/cloud|devops|sre/.test(title)) {
-        tags.push("#CloudJobs");
+      } else if (/sales|marketing|account|business|growth/.test(title)) {
+        tags.push("#HiringNow");
+      } else if (/nurse|health|medical|pharma|clinical/.test(title)) {
+        tags.push("#HealthcareJobs");
+      } else if (/finance|accountant|audit|tax|bank/.test(title)) {
+        tags.push("#FinanceJobs");
       } else {
         tags.push("#Careers");
       }
 
-      tags.push("#JobAlert");
-      return tags;
+      if (!tags.includes("#JobAlert")) tags.push("#JobAlert");
+      return [...new Set(tags)].slice(0, 5);
     }
 
     // Build formatted X post text within 280-char limit (t.co links always count as 23 chars)
     function buildTweetText(job) {
-      const locationStr = [job.city, "India"].filter(Boolean).join(", ");
-      const companyStr = job.company_name ? ` at ${job.company_name}` : "";
+      const locationStr = formatLocation(job);
+      const companyStr = job.company_name && job.company_name !== "Unknown Company" ? ` at ${job.company_name}` : "";
       const tags = getTrendingHashtags(job).join(" ");
       const url = job.apply_link || "";
 
@@ -463,7 +565,6 @@
       const applyLine = `\n\n🔗 Apply here: ${url}`;
       const tagsLine = `\n\n${tags}`;
 
-      // Reserve 23 chars for URL on X + static lines
       const fixedLength = headerPrefix.length + locationLine.length + "\n\n🔗 Apply here: ".length + 23 + tagsLine.length;
       const maxTitleCompanyLen = Math.max(40, 275 - fixedLength);
 
@@ -489,10 +590,12 @@
         title: job.title,
         company_name: job.company_name,
         apply_link: job.apply_link,
-        cpc_value: job.cpc_value,
-        cpa_value: job.cpa_value,
-        city: job.city,
-        state: job.state,
+        cpc_value: job.cpc_value || 0,
+        cpa_value: job.cpa_value || null,
+        country: job.country || null,
+        city: job.city || null,
+        state: job.state || null,
+        work_mode: job.work_mode || null,
         postedAt: new Date().toISOString()
       };
       savePostedJobsMap(map);
@@ -634,7 +737,7 @@
         badgeEl.innerText = `${postedCount} Shared`;
       } else if (tabId === "profile") {
         titleEl.innerText = "Creator Profile";
-        badgeEl.innerText = "Active";
+        badgeEl.innerText = "Global";
       }
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -645,19 +748,18 @@
       currentCategory = cat;
       availablePage = 1;
 
-      const chipAll = document.getElementById("filter-chip-all");
-      const chipHigh = document.getElementById("filter-chip-high");
-      const chipTech = document.getElementById("filter-chip-tech");
-      const chipDesign = document.getElementById("filter-chip-design");
-
-      [chipAll, chipHigh, chipTech, chipDesign].forEach(chip => {
-        chip.className = "px-3.5 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200/80 whitespace-nowrap spring-press transition hover:bg-slate-50 cursor-pointer";
+      const chipIds = ["filter-chip-all", "filter-chip-paid", "filter-chip-remote", "filter-chip-tech", "filter-chip-biz"];
+      chipIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.className = "px-3.5 py-1.5 rounded-full bg-white text-slate-700 border border-slate-200/80 whitespace-nowrap spring-press transition hover:bg-slate-50 cursor-pointer";
+        }
       });
 
-      if (cat === "all") chipAll.className = "px-3.5 py-1.5 rounded-full bg-slate-900 text-white whitespace-nowrap spring-press transition shadow-xs cursor-pointer";
-      if (cat === "high") chipHigh.className = "px-3.5 py-1.5 rounded-full bg-slate-900 text-white whitespace-nowrap spring-press transition shadow-xs cursor-pointer";
-      if (cat === "tech") chipTech.className = "px-3.5 py-1.5 rounded-full bg-slate-900 text-white whitespace-nowrap spring-press transition shadow-xs cursor-pointer";
-      if (cat === "design") chipDesign.className = "px-3.5 py-1.5 rounded-full bg-slate-900 text-white whitespace-nowrap spring-press transition shadow-xs cursor-pointer";
+      const activeEl = document.getElementById(`filter-chip-${cat}`);
+      if (activeEl) {
+        activeEl.className = "px-3.5 py-1.5 rounded-full bg-slate-900 text-white whitespace-nowrap spring-press transition shadow-xs cursor-pointer";
+      }
 
       renderAll();
     }
@@ -674,6 +776,30 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function populateCountryFilter() {
+      const select = document.getElementById("country-filter");
+      const currentVal = select.value;
+      select.innerHTML = '<option value="">🌍 All</option>';
+
+      const countryCounts = {};
+      allJobs.forEach(j => {
+        const code = getCountryCode(j);
+        if (code) countryCounts[code] = (countryCounts[code] || 0) + 1;
+      });
+
+      Object.keys(countryCounts)
+        .sort((a, b) => countryCounts[b] - countryCounts[a])
+        .forEach(code => {
+          const opt = document.createElement("option");
+          opt.value = code;
+          opt.textContent = `${formatCountryLabel(code)} (${countryCounts[code]})`;
+          select.appendChild(opt);
+        });
+
+      select.value = currentVal;
+      document.getElementById("profile-country-count").innerText = `🌍 ${Object.keys(countryCounts).length} Countries`;
+    }
+
     function updateAppMetrics() {
       const postedMap = getPostedJobsMap();
       const postedList = Object.values(postedMap);
@@ -682,18 +808,8 @@
 
       let totalPostedValue = 0;
       postedList.forEach(item => {
-        totalPostedValue += (item.cpc_value || 0);
+        totalPostedValue += (item.cpc_value || 0) + (item.cpa_value || 0);
       });
-
-      let potentialValue = 0;
-      allJobs.forEach(job => {
-        const jobId = job.id || job.slug;
-        if (!postedMap[jobId]) {
-          potentialValue += (job.cpc_value || 0);
-        }
-      });
-
-      const avgPerPost = postedCount > 0 ? (totalPostedValue / postedCount) : 0;
 
       // Update Header & Badges
       document.getElementById("header-posted-badge").innerText = `${postedCount} Posted`;
@@ -709,10 +825,9 @@
       document.getElementById("posted-value-total").innerText = `$${totalPostedValue.toFixed(3)}`;
 
       // Update Profile View Metrics
-      document.getElementById("profile-total-value").innerText = `$${totalPostedValue.toFixed(3)}`;
       document.getElementById("profile-posted-count").innerText = postedCount;
-      document.getElementById("profile-avg-value").innerText = `$${avgPerPost.toFixed(3)}`;
-      document.getElementById("profile-potential-value").innerText = `$${potentialValue.toFixed(3)}`;
+      document.getElementById("profile-total-value").innerText = `$${totalPostedValue.toFixed(3)}`;
+      document.getElementById("profile-remaining-count").innerText = availableCount;
 
       // Daily target progress (20 posts goal)
       const targetGoal = 20;
@@ -731,30 +846,81 @@
       }
     }
 
+    function renderJobPayoutBadge(job) {
+      const cpc = typeof job.cpc_value === 'number' && job.cpc_value > 0 ? job.cpc_value : 0;
+      const cpa = typeof job.cpa_value === 'number' && job.cpa_value > 0 ? job.cpa_value : 0;
+
+      if (cpc > 0) {
+        return `
+          <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 font-black text-xs px-2.5 py-1 rounded-xl border border-emerald-200/80 shadow-2xs">
+            $${cpc.toFixed(3)}
+          </span>
+          <div class="text-[10px] text-slate-400 font-semibold mt-0.5">CPC Rate</div>
+        `;
+      }
+      if (cpa > 0) {
+        return `
+          <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 font-black text-xs px-2.5 py-1 rounded-xl border border-blue-200/80 shadow-2xs">
+            $${cpa.toFixed(2)}
+          </span>
+          <div class="text-[10px] text-slate-400 font-semibold mt-0.5">CPA Rate</div>
+        `;
+      }
+      const code = getCountryCode(job);
+      return `
+        <span class="inline-flex items-center gap-1 bg-slate-100 text-slate-700 font-black text-[11px] px-2.5 py-1 rounded-xl border border-slate-200">
+          ${escapeHtml(code || "GLOBAL")}
+        </span>
+        <div class="text-[10px] text-slate-400 font-semibold mt-0.5">${escapeHtml(job.work_mode || "Verified")}</div>
+      `;
+    }
+
     function renderAvailableList(postedMap) {
       const listContainer = document.getElementById("available-jobs-list");
       const emptyState = document.getElementById("available-empty-state");
+      const emptyTitle = document.getElementById("empty-state-title");
+      const emptyDesc = document.getElementById("empty-state-desc");
+      const emptyImport = document.getElementById("empty-import-cta");
       const paginationContainer = document.getElementById("available-pagination");
       const query = document.getElementById("search-input").value.trim().toLowerCase();
+
+      if (allJobs.length === 0) {
+        listContainer.innerHTML = "";
+        emptyTitle.innerText = "No Global Jobs Loaded Yet";
+        emptyDesc.innerText = "Run `npm run fetch:all` in your terminal to populate jobs_all.json, or import a JSON file directly below.";
+        emptyImport.classList.remove("hidden");
+        emptyState.classList.remove("hidden");
+        paginationContainer.classList.add("hidden");
+        return;
+      }
+
+      emptyImport.classList.add("hidden");
 
       let list = allJobs.filter(job => {
         const jobId = job.id || job.slug;
         if (postedMap[jobId]) return false;
 
-        if (currentCategory === "high" && (job.cpc_value || 0) < 0.02) return false;
+        if (selectedCountry && getCountryCode(job) !== selectedCountry) return false;
+
+        if (currentCategory === "paid" && !(job.cpc_value > 0 || job.cpa_value > 0)) return false;
+        if (currentCategory === "remote") {
+          const wm = (job.work_mode || "").toLowerCase();
+          const t = (job.title || "").toLowerCase();
+          if (!wm.includes("remote") && !t.includes("remote")) return false;
+        }
         if (currentCategory === "tech") {
           const t = (job.title || "").toLowerCase();
-          if (!/engineer|developer|software|tech|cloud|data|sdet|qa/.test(t)) return false;
+          if (!/engineer|developer|software|tech|cloud|data|sdet|qa|devops|ai|ml/.test(t)) return false;
         }
-        if (currentCategory === "design") {
+        if (currentCategory === "biz") {
           const t = (job.title || "").toLowerCase();
-          if (!/design|graphic|manager|success|advisor|marketing|sales|product/.test(t)) return false;
+          if (!/design|graphic|manager|success|advisor|marketing|sales|product|finance|hr/.test(t)) return false;
         }
 
         if (query) {
           const title = (job.title || "").toLowerCase();
           const company = (job.company_name || "").toLowerCase();
-          const loc = ((job.city || "") + " " + (job.state || "")).toLowerCase();
+          const loc = formatLocation(job).toLowerCase();
           if (!title.includes(query) && !company.includes(query) && !loc.includes(query)) return false;
         }
 
@@ -763,6 +929,8 @@
 
       if (list.length === 0) {
         listContainer.innerHTML = "";
+        emptyTitle.innerText = "All Caught Up!";
+        emptyDesc.innerText = "No unposted jobs match your current search or filters. Try clearing filters or check the Posted tab.";
         emptyState.classList.remove("hidden");
         paginationContainer.classList.add("hidden");
         return;
@@ -781,8 +949,7 @@
       paginatedList.forEach(job => {
         const jobId = job.id || job.slug;
         const safeJobId = escapeAttr(jobId);
-        const cpc = typeof job.cpc_value === 'number' ? job.cpc_value : 0;
-        const locationStr = [job.city, "India"].filter(Boolean).join(", ");
+        const locationStr = formatLocation(job);
         const tags = getTrendingHashtags(job);
 
         html += `
@@ -797,10 +964,7 @@
                 </h3>
               </div>
               <div class="shrink-0 text-right">
-                <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 font-black text-xs px-2.5 py-1 rounded-xl border border-emerald-200/80 shadow-2xs">
-                  $${cpc.toFixed(3)}
-                </span>
-                <div class="text-[10px] text-slate-400 font-semibold mt-0.5">CPC Rate</div>
+                ${renderJobPayoutBadge(job)}
               </div>
             </div>
 
@@ -888,7 +1052,6 @@
       paginatedList.forEach(job => {
         const jobId = job.id;
         const safeJobId = escapeAttr(jobId);
-        const cpc = typeof job.cpc_value === 'number' ? job.cpc_value : 0;
         const dateStr = job.postedAt ? new Date(job.postedAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recently';
         const tags = getTrendingHashtags(job);
 
@@ -909,10 +1072,7 @@
                 </h3>
               </div>
               <div class="shrink-0 text-right">
-                <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 font-black text-xs px-2.5 py-1 rounded-xl border border-emerald-200">
-                  $${cpc.toFixed(3)}
-                </span>
-                <div class="text-[10px] text-slate-400 font-bold mt-0.5">CPC</div>
+                ${renderJobPayoutBadge(job)}
               </div>
             </div>
 
@@ -990,7 +1150,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Search events
+    // Search & Country Filter events
     document.getElementById("search-input").addEventListener("input", (e) => {
       availablePage = 1;
       const clearBtn = document.getElementById("clear-search-btn");
@@ -1006,18 +1166,76 @@
       renderAll();
     });
 
-    // Initial Data Load
+    document.getElementById("country-filter").addEventListener("change", (e) => {
+      selectedCountry = e.target.value;
+      availablePage = 1;
+      renderAll();
+    });
+
+    document.getElementById("import-json-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const items = Array.isArray(parsed) ? parsed : (parsed.items || []);
+          if (!Array.isArray(items) || items.length === 0) {
+            showToast("Invalid or empty JSON file", "⚠️");
+            return;
+          }
+          allJobs = items;
+          try {
+            localStorage.setItem(CUSTOM_FEED_KEY, JSON.stringify(items));
+          } catch (err) {}
+          document.getElementById("profile-data-source").innerText = file.name;
+          availablePage = 1;
+          populateCountryFilter();
+          updateAppMetrics();
+          renderAll();
+          showToast(`Loaded ${items.length} jobs from ${file.name}!`, "🎉");
+        } catch (err) {
+          showToast("Could not parse JSON file", "⚠️");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Initial Data Load (Connected exclusively to separate jobs_all files)
     async function init() {
-      if (window.__JOBS_DATA__ && Array.isArray(window.__JOBS_DATA__) && window.__JOBS_DATA__.length > 0) {
-        allJobs = window.__JOBS_DATA__;
+      if (window.__JOBS_ALL_DATA__ && Array.isArray(window.__JOBS_ALL_DATA__) && window.__JOBS_ALL_DATA__.length > 0) {
+        allJobs = window.__JOBS_ALL_DATA__;
+        document.getElementById("profile-data-source").innerText = "jobs_all_data.js";
       } else {
         try {
-          const res = await fetch('jobs.json');
-          if (res.ok) allJobs = await res.json();
+          const res = await fetch('jobs_all.json');
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              allJobs = data;
+              document.getElementById("profile-data-source").innerText = "jobs_all.json";
+            }
+          }
         } catch (e) {
-          console.warn("Could not load jobs.json:", e);
+          console.warn("Could not load jobs_all.json:", e);
         }
       }
+
+      if (allJobs.length === 0) {
+        try {
+          const cached = localStorage.getItem(CUSTOM_FEED_KEY);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              allJobs = parsed;
+              document.getElementById("profile-data-source").innerText = "Imported JSON";
+            }
+          }
+        } catch (e) {}
+      }
+
+      populateCountryFilter();
       updateAppMetrics();
       renderAll();
     }
