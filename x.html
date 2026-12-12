@@ -65,11 +65,18 @@
           </div>
         </div>
 
-        <!-- Quick Live Posted Pill -->
-        <button onclick="switchTab('profile')" class="flex items-center gap-1.5 bg-slate-900 hover:bg-black text-white px-2.5 py-1 rounded-full transition spring-press cursor-pointer shadow-xs">
-          <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
-          <span class="text-xs font-black" id="header-posted-badge">0 Posted</span>
-        </button>
+        <!-- Quick Live Actions -->
+        <div class="flex items-center gap-1.5">
+          <button id="header-fetch-btn" onclick="fetchLiveJobsFromWeb()" title="Fetch latest global jobs live from Artha" class="flex items-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 px-2.5 py-1 rounded-full transition spring-press cursor-pointer text-xs font-bold">
+            <svg id="header-fetch-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span id="header-fetch-label">Fetch</span>
+          </button>
+
+          <button onclick="switchTab('profile')" class="flex items-center gap-1.5 bg-slate-900 hover:bg-black text-white px-2.5 py-1 rounded-full transition spring-press cursor-pointer shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+            <span class="text-xs font-black" id="header-posted-badge">0 Posted</span>
+          </button>
+        </div>
       </div>
 
       <!-- Segmented iOS Tab Switcher for Quick Page Title -->
@@ -146,7 +153,10 @@
           <p id="empty-state-desc" class="text-xs text-slate-500 mt-1 max-w-xs mx-auto leading-relaxed">
             You have posted all matching jobs on X. Check the Posted tab to review or re-share them.
           </p>
-          <div id="empty-import-cta" class="hidden mt-4">
+          <div id="empty-import-cta" class="hidden mt-4 flex items-center justify-center gap-2">
+            <button onclick="fetchLiveJobsFromWeb()" class="px-4 py-2 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition spring-press cursor-pointer shadow-sm">
+              Fetch Live Jobs
+            </button>
             <button onclick="document.getElementById('import-json-input').click()" class="px-4 py-2 rounded-2xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition spring-press cursor-pointer shadow-sm">
               Import jobs_all.json
             </button>
@@ -283,6 +293,20 @@
           <div class="px-5 pt-4 pb-2 text-xs font-bold text-slate-400 uppercase tracking-wider">Data &amp; Feed Controls</div>
 
           <div class="divide-y divide-slate-100 text-sm">
+            <!-- Live Fetch from Web -->
+            <button onclick="fetchLiveJobsFromWeb()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-sky-50/50 transition spring-press cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </div>
+                <div>
+                  <div class="font-bold text-slate-800">Fetch Live Global Jobs</div>
+                  <div class="text-[11px] text-slate-400">Pull latest jobs directly from Artha API</div>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
             <!-- Import JSON File -->
             <button onclick="document.getElementById('import-json-input').click()" class="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-slate-50 transition spring-press cursor-pointer">
               <div class="flex items-center gap-3">
@@ -463,7 +487,12 @@
       SG: "#SingaporeJobs",
       AE: "#UAEJobs",
       NL: "#NetherlandsJobs",
-      FR: "#FranceJobs"
+      FR: "#FranceJobs",
+      IT: "#ItalyJobs",
+      ES: "#SpainJobs",
+      JP: "#JapanJobs",
+      BR: "#BrazilJobs",
+      IE: "#IrelandJobs"
     };
 
     function getCountryCode(job) {
@@ -1201,6 +1230,108 @@
       reader.readAsText(file);
       e.target.value = "";
     });
+
+    let isFetchingLive = false;
+
+    async function fetchLiveJobsFromWeb() {
+      if (isFetchingLive) return;
+      isFetchingLive = true;
+
+      const fetchBtn = document.getElementById("header-fetch-btn");
+      const fetchIcon = document.getElementById("header-fetch-icon");
+      const fetchLabel = document.getElementById("header-fetch-label");
+      if (fetchIcon) fetchIcon.classList.add("animate-spin");
+      if (fetchLabel) fetchLabel.innerText = "Fetching...";
+      if (fetchBtn) fetchBtn.disabled = true;
+
+      showToast("Fetching global jobs live from Artha...", "🌐");
+
+      const RECOMMEND_API_URL = "https://my.artha.link/api/job-api/recommend?pulse_variant=control";
+      const BASE_JOB_URL = "https://artha.link/@eanxt/jobs/";
+      const seenSlugs = new Set(allJobs.map(j => j.slug || j.id).filter(Boolean));
+      const newJobs = [];
+      let hadError = false;
+
+      const queries = [
+        { query: "", page: 1, limit: 100, sort_by: "newest" },
+        { query: "", page: 2, limit: 100, sort_by: "newest" },
+        { query: "", page: 1, limit: 100, sort_by: "high_cpc" },
+        { query: "", page: 1, limit: 100, location: "US", geo_boost: true },
+        { query: "", page: 1, limit: 100, location: "IN", geo_boost: true },
+        { query: "", page: 1, limit: 100, location: "GB", geo_boost: true }
+      ];
+
+      for (const payload of queries) {
+        try {
+          const res = await fetch(RECOMMEND_API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            hadError = true;
+            continue;
+          }
+
+          const data = await res.json();
+          const items = data.items || [];
+          for (const item of items) {
+            const slug = item.slug || (item.url ? item.url.replace(BASE_JOB_URL, "") : null);
+            if (!slug || !item.title || seenSlugs.has(slug)) continue;
+            seenSlugs.add(slug);
+            newJobs.push({
+              id: item.id || slug,
+              title: item.title,
+              slug: slug,
+              company_name: item.company_info?.name || item.company || "Unknown Company",
+              apply_link: `${BASE_JOB_URL}${slug}`,
+              country: item.country || item.company_info?.country || null,
+              city: item.city || null,
+              state: item.state || null,
+              cpc_value: typeof item.cpc_value === "number" ? item.cpc_value : 0,
+              cpa_value: typeof item.cpa_value === "number" ? item.cpa_value : null,
+              salary_min: item.salary_min || null,
+              salary_max: item.salary_max || null,
+              salary_curr: item.salary_curr || null,
+              salary_unit: item.salary_unit || null,
+              job_type: item.job_type || null,
+              work_mode: item.work_mode || null,
+              category: Array.isArray(item.category) ? item.category : [],
+              posted_date: item.posted_date || null
+            });
+          }
+        } catch (err) {
+          hadError = true;
+        }
+      }
+
+      if (newJobs.length > 0) {
+        allJobs = [...newJobs, ...allJobs];
+        try {
+          // Cache up to 500 newest jobs in localStorage to stay within browser storage limits
+          localStorage.setItem(CUSTOM_FEED_KEY, JSON.stringify(allJobs.slice(0, 500)));
+        } catch (e) {}
+        document.getElementById("profile-data-source").innerText = "Live Web + Local";
+        availablePage = 1;
+        populateCountryFilter();
+        updateAppMetrics();
+        renderAll();
+        showToast(`Added ${newJobs.length} fresh global jobs!`, "🎉");
+      } else if (hadError) {
+        showToast("Web CORS/API blocked — run `npm run fetch:all` or import JSON", "⚠️");
+      } else {
+        showToast("All live jobs are already loaded!", "✅");
+      }
+
+      if (fetchIcon) fetchIcon.classList.remove("animate-spin");
+      if (fetchLabel) fetchLabel.innerText = "Fetch";
+      if (fetchBtn) fetchBtn.disabled = false;
+      isFetchingLive = false;
+    }
 
     // Initial Data Load (Connected exclusively to separate jobs_all files)
     async function init() {

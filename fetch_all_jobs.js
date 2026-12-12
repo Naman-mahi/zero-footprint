@@ -55,11 +55,8 @@ const GLOBAL_QUERIES = [
 async function fetchAllGlobalJobs() {
   const seenSlugs = new Set();
   const allJobs = [];
-  let blockedByChallenge = false;
 
   async function queryBatch(payload, label = "") {
-    if (blockedByChallenge) return false;
-
     try {
       const response = await fetch(RECOMMEND_API_URL, {
         method: "POST",
@@ -71,13 +68,6 @@ async function fetchAllGlobalJobs() {
         body: JSON.stringify(payload)
       });
 
-      if (response.status === 403) {
-        const contentType = response.headers.get("content-type") || "";
-        console.error(`\n⛔ Blocked (HTTP 403 ${contentType}) on [${label}]: my.artha.link returned a Cloudflare/anti-bot challenge.`);
-        blockedByChallenge = true;
-        return false;
-      }
-
       if (response.status === 429) {
         const retryAfter = Number(response.headers.get("Retry-After")) || 5;
         console.warn(`  ⚠️ Rate limited on [${label}]. Waiting ${retryAfter}s...`);
@@ -87,13 +77,14 @@ async function fetchAllGlobalJobs() {
 
       if (!response.ok) {
         console.warn(`  ⚠️ API returned status ${response.status} for [${label}]`);
+        await sleep(250);
         return false;
       }
 
       const contentType = response.headers.get("content-type") || "";
       if (!contentType.includes("application/json")) {
-        console.error(`\n⛔ Unexpected non-JSON response (${contentType}) on [${label}].`);
-        blockedByChallenge = true;
+        console.warn(`  ⚠️ Non-JSON response (${contentType}) for [${label}]`);
+        await sleep(250);
         return false;
       }
 
@@ -134,10 +125,11 @@ async function fetchAllGlobalJobs() {
       if (newCount > 0) {
         console.log(`  📦 [${label}] Added ${newCount} jobs | Total unique: ${allJobs.length}`);
       }
-      await sleep(100);
+      await sleep(220);
       return result.has_more !== false && rawItems.length >= 100;
     } catch (e) {
-      console.warn(`  ⚠️ Query failed for ${label}:`, e.message);
+      console.warn(`  ⚠️ Query failed for [${label}]:`, e.message);
+      await sleep(250);
       return false;
     }
   }
@@ -145,7 +137,6 @@ async function fetchAllGlobalJobs() {
   // Phase 1: Global Feed (Newest, High CPC, and Default - No country or CPC restriction)
   console.log(`\n⏳ Phase 1: Querying Global Feed (All Countries, All Job Types)...`);
   for (const sortMode of ['newest', 'high_cpc', undefined]) {
-    if (blockedByChallenge) break;
     for (let page = 1; page <= 15; page++) {
       const payload = {
         query: "",
@@ -157,64 +148,55 @@ async function fetchAllGlobalJobs() {
       };
       if (sortMode) payload.sort_by = sortMode;
       const hasMore = await queryBatch(payload, `Global ${sortMode || 'default'} P${page}`);
-      if (!hasMore) break;
+      if (!hasMore && page > 2) break;
     }
   }
 
   // Phase 2: Global Locations (All major regions)
-  if (!blockedByChallenge) {
-    console.log(`\n⏳ Phase 2: Scanning Major Global Locations...`);
-    for (const loc of GLOBAL_LOCATIONS) {
-      if (blockedByChallenge) break;
-      for (let page = 1; page <= 5; page++) {
-        const hasMore = await queryBatch({
-          query: "",
-          location: loc,
-          geo_boost: true,
-          page,
-          limit: 100,
-          only_cpa: false,
-          only_cpc: false
-        }, `Country ${loc} P${page}`);
-        if (!hasMore) break;
-      }
+  console.log(`\n⏳ Phase 2: Scanning Major Global Locations...`);
+  for (const loc of GLOBAL_LOCATIONS) {
+    for (let page = 1; page <= 5; page++) {
+      const hasMore = await queryBatch({
+        query: "",
+        location: loc,
+        geo_boost: true,
+        page,
+        limit: 100,
+        only_cpa: false,
+        only_cpc: false
+      }, `Country ${loc} P${page}`);
+      if (!hasMore) break;
     }
   }
 
   // Phase 3: All 18 Official Categories globally
-  if (!blockedByChallenge) {
-    console.log(`\n⏳ Phase 3: Scanning All 18 Official Categories Globally...`);
-    for (const cat of OFFICIAL_CATEGORIES) {
-      if (blockedByChallenge) break;
-      for (let page = 1; page <= 5; page++) {
-        const hasMore = await queryBatch({
-          query: "",
-          categories: [cat],
-          page,
-          limit: 100,
-          only_cpa: false,
-          only_cpc: false
-        }, `Cat ${cat} P${page}`);
-        if (!hasMore) break;
-      }
+  console.log(`\n⏳ Phase 3: Scanning All 18 Official Categories Globally...`);
+  for (const cat of OFFICIAL_CATEGORIES) {
+    for (let page = 1; page <= 3; page++) {
+      const hasMore = await queryBatch({
+        query: "",
+        categories: [cat],
+        page,
+        limit: 100,
+        only_cpa: false,
+        only_cpc: false
+      }, `Cat ${cat} P${page}`);
+      if (!hasMore) break;
     }
   }
 
   // Phase 4: Global Role & Remote Queries
-  if (!blockedByChallenge) {
-    console.log(`\n⏳ Phase 4: Scanning Global Roles & Remote Openings...`);
-    for (const q of GLOBAL_QUERIES) {
-      if (blockedByChallenge) break;
-      for (let page = 1; page <= 3; page++) {
-        const hasMore = await queryBatch({
-          query: q,
-          page,
-          limit: 100,
-          only_cpa: false,
-          only_cpc: false
-        }, `Query ${q} P${page}`);
-        if (!hasMore) break;
-      }
+  console.log(`\n⏳ Phase 4: Scanning Global Roles & Remote Openings...`);
+  for (const q of GLOBAL_QUERIES) {
+    for (let page = 1; page <= 2; page++) {
+      const hasMore = await queryBatch({
+        query: q,
+        page,
+        limit: 100,
+        only_cpa: false,
+        only_cpc: false
+      }, `Query ${q} P${page}`);
+      if (!hasMore) break;
     }
   }
 
@@ -226,7 +208,7 @@ async function fetchAllGlobalJobs() {
     return (b.cpc_value || 0) - (a.cpc_value || 0);
   });
 
-  return { allJobs, blockedByChallenge };
+  return allJobs;
 }
 
 (async () => {
@@ -239,20 +221,14 @@ async function fetchAllGlobalJobs() {
   const dataScriptPath = path.join(__dirname, 'jobs_all_data.js');
 
   const startTime = Date.now();
-  const { allJobs, blockedByChallenge } = await fetchAllGlobalJobs();
-
-  if (blockedByChallenge && allJobs.length === 0) {
-    console.error('\n❌ Fetch aborted: my.artha.link API is gated by Cloudflare anti-bot protection (HTTP 403).');
-    console.error('💡 Complete the challenge in your browser at https://my.artha.link or import exported JSON in x.html.');
-    process.exit(1);
-  }
+  const allJobs = await fetchAllGlobalJobs();
 
   if (allJobs.length === 0) {
     console.error('❌ No jobs found.');
     process.exit(1);
   }
 
-  // Replace previous separate all-jobs files only after valid jobs were fetched
+  // Write isolated global files
   fs.writeFileSync(jobsFilePath, JSON.stringify(allJobs, null, 2), 'utf8');
   fs.writeFileSync(dataScriptPath, 'window.__JOBS_ALL_DATA__ = ' + JSON.stringify(allJobs, null, 2) + ';\n', 'utf8');
 
@@ -267,7 +243,7 @@ async function fetchAllGlobalJobs() {
   console.log('======================================================');
   console.log(`⏱️ Time:            ${elapsed}s`);
   console.log(`🌍 Total Jobs:      ${allJobs.length} listings`);
-  console.log(`🏳️ Countries:       ${countries.size} (${[...countries].slice(0, 10).join(', ')})`);
+  console.log(`🏳️ Countries:       ${countries.size} (${[...countries].slice(0, 15).join(', ')})`);
   console.log(`📁 Metadata File:   jobs_all.json (${(fs.statSync(jobsFilePath).size / 1024).toFixed(1)} KB)`);
   console.log(`📁 Queue File:      jobs_all_queue.json (${(fs.statSync(queueFilePath).size / 1024).toFixed(1)} KB)`);
   console.log(`📁 Offline Loader:  jobs_all_data.js`);
