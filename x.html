@@ -134,6 +134,63 @@
           </button>
         </div>
 
+        <!-- iOS Popup Window Auto-Post Runner Bar -->
+        <div id="auto-runner-card" class="bg-white rounded-3xl p-3.5 border border-slate-200/80 shadow-xs mb-3">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="runner-dot" class="w-2 h-2 rounded-full bg-slate-300 shrink-0"></span>
+              <span class="text-xs font-extrabold text-slate-900 truncate">Popup Window Auto-Poster</span>
+            </div>
+            <span id="runner-status-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">
+              Ready
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1 bg-slate-50 border border-slate-200/70 rounded-xl px-2 py-1 text-[11px] font-semibold text-slate-600">
+              <span>Batch</span>
+              <select id="runner-batch-select" class="bg-transparent font-extrabold text-slate-900 outline-hidden cursor-pointer">
+                <option value="5" selected>5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </label>
+
+            <label class="flex items-center gap-1 bg-slate-50 border border-slate-200/70 rounded-xl px-2 py-1 text-[11px] font-semibold text-slate-600">
+              <span>Hold</span>
+              <select id="runner-hold-select" class="bg-transparent font-extrabold text-slate-900 outline-hidden cursor-pointer">
+                <option value="8">8s</option>
+                <option value="12" selected>12s</option>
+                <option value="15">15s</option>
+                <option value="20">20s</option>
+                <option value="30">30s</option>
+              </select>
+            </label>
+
+            <label class="flex items-center gap-1.5 bg-slate-50 border border-slate-200/70 rounded-xl px-2.5 py-1 text-[11px] font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="runner-autoclose-toggle" checked class="accent-slate-900 rounded cursor-pointer">
+              <span>Auto-Close</span>
+            </label>
+
+            <div class="flex items-center gap-1.5 ml-auto">
+              <button id="runner-start-btn" onclick="toggleAutoRunner()" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-black text-white text-[11px] font-bold transition spring-press cursor-pointer flex items-center gap-1 shadow-xs">
+                <span id="runner-btn-label">▶ Auto Post</span>
+              </button>
+              <button id="runner-stop-btn" onclick="stopAutoRunner()" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition spring-press cursor-pointer">
+                Stop
+              </button>
+            </div>
+          </div>
+
+          <div id="runner-log-row" class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span id="runner-log-text" class="truncate">Opens each job in a popup window &amp; auto-closes after Hold timer.</span>
+            <button id="runner-close-win-btn" onclick="closeActivePopupWindow()" class="hidden shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 cursor-pointer">
+              Close Window
+            </button>
+          </div>
+        </div>
+
         <!-- Jobs List Container -->
         <div id="available-jobs-list" class="space-y-3">
           <!-- Populated dynamically -->
@@ -644,14 +701,284 @@
       }
     }
 
-    function handlePostOnX(jobId) {
+    let activePopupWindow = null;
+    let activePopupTimer = null;
+    let runnerState = {
+      isRunning: false,
+      isPaused: false,
+      batchLimit: 5,
+      processedInBatch: 0
+    };
+
+    function setRunnerStatus(logText, pillText, dotColorClass) {
+      const logEl = document.getElementById("runner-log-text");
+      const pillEl = document.getElementById("runner-status-pill");
+      const dotEl = document.getElementById("runner-dot");
+      const closeBtn = document.getElementById("runner-close-win-btn");
+      if (logEl && logText) logEl.innerText = logText;
+      if (pillEl && pillText) pillEl.innerText = pillText;
+      if (dotEl && dotColorClass) {
+        dotEl.className = `w-2 h-2 rounded-full shrink-0 ${dotColorClass}`;
+      }
+      if (closeBtn) {
+        if (activePopupWindow && !activePopupWindow.closed) closeBtn.classList.remove("hidden");
+        else closeBtn.classList.add("hidden");
+      }
+    }
+
+    function updateRunnerButtons() {
+      const startBtn = document.getElementById("runner-start-btn");
+      const btnLabel = document.getElementById("runner-btn-label");
+      const stopBtn = document.getElementById("runner-stop-btn");
+      if (!startBtn || !btnLabel || !stopBtn) return;
+
+      if (runnerState.isRunning && !runnerState.isPaused) {
+        btnLabel.innerText = "⏸ Pause";
+        startBtn.className = "px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold transition spring-press cursor-pointer flex items-center gap-1 shadow-xs";
+        stopBtn.classList.remove("hidden");
+      } else if (runnerState.isRunning && runnerState.isPaused) {
+        btnLabel.innerText = "▶ Resume";
+        startBtn.className = "px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition spring-press cursor-pointer flex items-center gap-1 shadow-xs";
+        stopBtn.classList.remove("hidden");
+      } else {
+        btnLabel.innerText = "▶ Auto Post";
+        startBtn.className = "px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-black text-white text-[11px] font-bold transition spring-press cursor-pointer flex items-center gap-1 shadow-xs";
+        stopBtn.classList.add("hidden");
+      }
+    }
+
+    function closeActivePopupWindow() {
+      if (activePopupTimer) {
+        clearInterval(activePopupTimer);
+        activePopupTimer = null;
+      }
+      if (activePopupWindow) {
+        try {
+          if (!activePopupWindow.closed) activePopupWindow.close();
+        } catch (e) {}
+        activePopupWindow = null;
+      }
+      const closeBtn = document.getElementById("runner-close-win-btn");
+      if (closeBtn) closeBtn.classList.add("hidden");
+    }
+
+    function openXPopupWindow(intentUrl) {
+      closeActivePopupWindow();
+      const w = Math.min(680, window.screen.availWidth - 40);
+      const h = Math.min(740, window.screen.availHeight - 60);
+      const left = Math.max(0, Math.round((window.screen.availWidth - w) / 2));
+      const top = Math.max(0, Math.round((window.screen.availHeight - h) / 2));
+      const features = `popup=yes,width=${w},height=${h},left=${left},top=${top},menubar=no,toolbar=no,location=yes,status=no,resizable=yes,scrollbars=yes`;
+      const win = window.open(intentUrl, "artha_x_post_popup", features);
+      if (win) {
+        activePopupWindow = win;
+        try { win.focus(); } catch (e) {}
+      }
+      return win;
+    }
+
+    function waitForPopupWindowHold(win, holdSeconds, jobTitle, progressLabel) {
+      return new Promise((resolve) => {
+        const autoClose = document.getElementById("runner-autoclose-toggle")?.checked ?? true;
+        if (!autoClose) {
+          setRunnerStatus(`Window open for ${jobTitle} (Auto-Close off).`, progressLabel || "Open", "bg-sky-500 animate-pulse");
+          resolve("manual");
+          return;
+        }
+
+        const startTs = Date.now();
+        const totalMs = holdSeconds * 1000;
+
+        if (activePopupTimer) clearInterval(activePopupTimer);
+        activePopupTimer = setInterval(() => {
+          if (!win || win.closed) {
+            clearInterval(activePopupTimer);
+            activePopupTimer = null;
+            activePopupWindow = null;
+            setRunnerStatus(`Window closed for ${jobTitle}.`, progressLabel || "Closed", "bg-emerald-500");
+            resolve("closed_by_user");
+            return;
+          }
+
+          if (runnerState.isRunning && runnerState.isPaused) {
+            setRunnerStatus(`Paused while window is open (${jobTitle}).`, "Paused", "bg-amber-500");
+            return;
+          }
+
+          const elapsed = Date.now() - startTs;
+          const remainingSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+          setRunnerStatus(
+            `𝕏 Window open (${remainingSec}s to auto-close): ${jobTitle}`,
+            progressLabel || `${remainingSec}s`,
+            "bg-sky-500 animate-pulse"
+          );
+
+          if (elapsed >= totalMs) {
+            clearInterval(activePopupTimer);
+            activePopupTimer = null;
+            closeActivePopupWindow();
+            resolve("auto_closed");
+          }
+        }, 300);
+      });
+    }
+
+    async function handlePostOnX(jobId, fromRunner = false) {
       const job = getJobById(jobId);
-      if (!job) return;
+      if (!job) return false;
+
       const tweetText = buildTweetText(job);
       const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
-      window.open(intentUrl, '_blank', 'noopener,noreferrer');
+      const win = openXPopupWindow(intentUrl);
+
+      if (!win) {
+        showToast("Popup blocked! Please allow popups for this page.", "⚠️");
+        setRunnerStatus("Popup blocked! Allow popups in your browser address bar.", "Blocked", "bg-rose-500");
+        return false;
+      }
+
       markJobPosted(jobId);
+      const holdSeconds = parseInt(document.getElementById("runner-hold-select")?.value || "12", 10);
+
+      if (!fromRunner) {
+        const autoClose = document.getElementById("runner-autoclose-toggle")?.checked ?? true;
+        if (autoClose) {
+          showToast(`𝕏 Window opened — auto-closes in ${holdSeconds}s`, "🪟");
+        } else {
+          showToast("𝕏 Window opened!", "🪟");
+        }
+        await waitForPopupWindowHold(win, holdSeconds, job.title, "Window");
+        if (!runnerState.isRunning) {
+          setRunnerStatus("Ready. Click ▶ Auto Post for batch popup posting.", "Ready", "bg-slate-300");
+        }
+      }
+
+      return win;
     }
+
+    async function runAutoPostLoop() {
+      const holdSeconds = parseInt(document.getElementById("runner-hold-select")?.value || "12", 10);
+
+      while (runnerState.isRunning) {
+        if (runnerState.isPaused) {
+          await new Promise(r => setTimeout(r, 350));
+          continue;
+        }
+
+        if (runnerState.processedInBatch >= runnerState.batchLimit) {
+          runnerState.isRunning = false;
+          runnerState.isPaused = false;
+          updateRunnerButtons();
+          setRunnerStatus(`🎉 Batch complete! Opened ${runnerState.processedInBatch} popup windows.`, "Done", "bg-emerald-500");
+          showToast(`Batch of ${runnerState.processedInBatch} X windows completed!`, "🎉");
+          break;
+        }
+
+        const postedMap = getPostedJobsMap();
+        const queue = getFilteredAvailableJobs(postedMap);
+        if (queue.length === 0) {
+          runnerState.isRunning = false;
+          runnerState.isPaused = false;
+          updateRunnerButtons();
+          setRunnerStatus("No unposted jobs left in current filter.", "Empty", "bg-slate-400");
+          showToast("No matching unposted jobs remaining!", "ℹ️");
+          break;
+        }
+
+        const job = queue[0];
+        const jobId = job.id || job.slug;
+        const stepNum = runnerState.processedInBatch + 1;
+        const progressLabel = `${stepNum}/${runnerState.batchLimit}`;
+
+        const win = await handlePostOnX(jobId, true);
+        if (!win) {
+          runnerState.isRunning = false;
+          runnerState.isPaused = false;
+          updateRunnerButtons();
+          break;
+        }
+
+        runnerState.processedInBatch++;
+        await waitForPopupWindowHold(win, holdSeconds, job.title, progressLabel);
+
+        if (!runnerState.isRunning) break;
+
+        if (runnerState.processedInBatch < runnerState.batchLimit) {
+          setRunnerStatus(`Preparing next popup window (${stepNum}/${runnerState.batchLimit})...`, progressLabel, "bg-emerald-500");
+          await new Promise(r => setTimeout(r, 1500));
+        }
+      }
+    }
+
+    function startAutoRunner(customBatch, customHold) {
+      if (customBatch) {
+        const sel = document.getElementById("runner-batch-select");
+        if (sel) {
+          if (![...sel.options].some(o => Number(o.value) === Number(customBatch))) {
+            const opt = new Option(String(customBatch), String(customBatch));
+            sel.add(opt);
+          }
+          sel.value = String(customBatch);
+        }
+      }
+      if (customHold) {
+        const hSel = document.getElementById("runner-hold-select");
+        if (hSel) {
+          if (![...hSel.options].some(o => Number(o.value) === Number(customHold))) {
+            const opt = new Option(`${customHold}s`, String(customHold));
+            hSel.add(opt);
+          }
+          hSel.value = String(customHold);
+        }
+      }
+
+      if (runnerState.isRunning && runnerState.isPaused) {
+        runnerState.isPaused = false;
+        updateRunnerButtons();
+        setRunnerStatus("Resuming popup auto-poster...", `${runnerState.processedInBatch}/${runnerState.batchLimit}`, "bg-sky-500 animate-pulse");
+        return;
+      }
+
+      if (runnerState.isRunning) return;
+
+      runnerState.isRunning = true;
+      runnerState.isPaused = false;
+      runnerState.batchLimit = parseInt(document.getElementById("runner-batch-select")?.value || "5", 10);
+      runnerState.processedInBatch = 0;
+      updateRunnerButtons();
+      runAutoPostLoop();
+    }
+
+    function pauseAutoRunner() {
+      if (!runnerState.isRunning) return;
+      runnerState.isPaused = true;
+      updateRunnerButtons();
+      setRunnerStatus("Paused. Click Resume to continue.", "Paused", "bg-amber-500");
+    }
+
+    function stopAutoRunner() {
+      runnerState.isRunning = false;
+      runnerState.isPaused = false;
+      closeActivePopupWindow();
+      updateRunnerButtons();
+      setRunnerStatus("Stopped. Ready to start again anytime.", "Stopped", "bg-slate-400");
+    }
+
+    function toggleAutoRunner() {
+      if (runnerState.isRunning && !runnerState.isPaused) {
+        pauseAutoRunner();
+      } else {
+        startAutoRunner();
+      }
+    }
+
+    window.__X_AUTO_POSTER__ = {
+      start: (batchSize = 5, holdSeconds = 12) => startAutoRunner(batchSize, holdSeconds),
+      pause: () => pauseAutoRunner(),
+      stop: () => stopAutoRunner(),
+      closeWindow: () => closeActivePopupWindow(),
+      getStatus: () => ({ ...runnerState, popupOpen: Boolean(activePopupWindow && !activePopupWindow.closed) })
+    };
 
     function copyTweetText(jobId) {
       const job = getJobById(jobId);
@@ -904,28 +1231,10 @@
       `;
     }
 
-    function renderAvailableList(postedMap) {
-      const listContainer = document.getElementById("available-jobs-list");
-      const emptyState = document.getElementById("available-empty-state");
-      const emptyTitle = document.getElementById("empty-state-title");
-      const emptyDesc = document.getElementById("empty-state-desc");
-      const emptyImport = document.getElementById("empty-import-cta");
-      const paginationContainer = document.getElementById("available-pagination");
-      const query = document.getElementById("search-input").value.trim().toLowerCase();
+    function getFilteredAvailableJobs(postedMap) {
+      const query = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
 
-      if (allJobs.length === 0) {
-        listContainer.innerHTML = "";
-        emptyTitle.innerText = "No Global Jobs Loaded Yet";
-        emptyDesc.innerText = "Run `npm run fetch:all` in your terminal to populate jobs_all.json, or import a JSON file directly below.";
-        emptyImport.classList.remove("hidden");
-        emptyState.classList.remove("hidden");
-        paginationContainer.classList.add("hidden");
-        return;
-      }
-
-      emptyImport.classList.add("hidden");
-
-      let list = allJobs.filter(job => {
+      return allJobs.filter(job => {
         const jobId = job.id || job.slug;
         if (postedMap[jobId]) return false;
 
@@ -955,6 +1264,29 @@
 
         return true;
       });
+    }
+
+    function renderAvailableList(postedMap) {
+      const listContainer = document.getElementById("available-jobs-list");
+      const emptyState = document.getElementById("available-empty-state");
+      const emptyTitle = document.getElementById("empty-state-title");
+      const emptyDesc = document.getElementById("empty-state-desc");
+      const emptyImport = document.getElementById("empty-import-cta");
+      const paginationContainer = document.getElementById("available-pagination");
+
+      if (allJobs.length === 0) {
+        listContainer.innerHTML = "";
+        emptyTitle.innerText = "No Global Jobs Loaded Yet";
+        emptyDesc.innerText = "Run `npm run fetch:all` in your terminal to populate jobs_all.json, or import a JSON file directly below.";
+        emptyImport.classList.remove("hidden");
+        emptyState.classList.remove("hidden");
+        paginationContainer.classList.add("hidden");
+        return;
+      }
+
+      emptyImport.classList.add("hidden");
+
+      const list = getFilteredAvailableJobs(postedMap);
 
       if (list.length === 0) {
         listContainer.innerHTML = "";
