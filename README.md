@@ -8,9 +8,10 @@ A high-performance, **zero-footprint**, 100% undetectable in-browser automation 
 
 ```text
 all-bots/
-├── index.html          # 📱 iOS Web Portal: India High-CPC Job Applier & Tracker
-├── x.html              # 𝕏 iOS Web Portal: Global Job Broadcaster (All Countries & Types)
-├── auto_applier.js     # ⚡ Core In-Browser Auto-Applier (Floating HUD, 1-by-1 tab closer)
+├── index.html              # 📱 iOS Web Portal: India High-CPC Job Applier & Tracker
+├── x.html                  # 𝕏 iOS Web Portal: Global Job Broadcaster (Popup Window Auto-Poster)
+├── x-autopost-extension/   # 🧩 Chrome Extension: Zero-Click Auto-Post & Auto-Close for x.com
+├── auto_applier.js         # ⚡ Core In-Browser Auto-Applier (Floating HUD, 1-by-1 tab closer)
 ├── fetch_jobs.js       # 🚀 India High-CPC Job Fetcher (Strict CPC >= $0.010)
 ├── fetch_all_jobs.js   # 🌍 Global All-Jobs Fetcher (All Countries, CPC/CPA/Organic)
 ├── jobs.json           # 📋 India High-CPC Metadata Catalog
@@ -48,6 +49,11 @@ A matching iPhone-styled web portal built for posting **any country & any type o
    - **One-Tap "Post on 𝕏":** Opens the X composer pre-filled with the job role, company, location, apply link, and automatically selected trending hashtags (`#Hiring`, `#JobsInIndia`, `#USAJobs`, `#UKJobs`, `#RemoteJobs`, `#TechJobs`, `#JobAlert`, etc.).
    - **Country & Category Filters:** Filter across all countries (`#country-filter`), **CPC / CPA**, **Remote**, **Tech & Eng**, and **Biz & Design**.
    - **Posted Ledger (`localStorage`):** Automatically moves shared jobs into the **Posted** tab with timestamps, **Copy**, **Re-post 𝕏**, **Restore**, and **Export JSON** options.
+   - **Popup Window Auto-Poster (`▶ Auto Post`):** Opens each job in a centered popup window (instead of a tab) and auto-closes it after the Hold timer.
+   - **Zero-Click Auto-Post (No Ctrl+Enter / Manual Click):**
+     1. Open `chrome://extensions` in Chrome or Edge.
+     2. Turn on **Developer mode** → Click **Load unpacked** → Select [`x-autopost-extension/`](x-autopost-extension/).
+     3. Make sure you are signed into X, allow pop-ups for `x.html`, and click **▶ Auto Post**!
    - **In-Browser Live Fetch:** Tap the **Fetch** button in the top header (or **Fetch Live Global Jobs** inside **Profile**) to pull fresh jobs straight from the web.
    - **Direct JSON Import:** You can import any `jobs_all.json` file straight from the **Profile** tab (or empty-state button).
 

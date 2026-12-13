@@ -173,6 +173,11 @@
               <span>Auto-Close</span>
             </label>
 
+            <label title="Requires 1-time load of x-autopost-extension in Chrome to auto-click Post on X" class="flex items-center gap-1.5 bg-sky-50 border border-sky-200/80 rounded-xl px-2.5 py-1 text-[11px] font-bold text-sky-800 cursor-pointer">
+              <input type="checkbox" id="runner-autoclick-toggle" checked class="accent-sky-600 rounded cursor-pointer">
+              <span>Auto-Click Post</span>
+            </label>
+
             <div class="flex items-center gap-1.5 ml-auto">
               <button id="runner-start-btn" onclick="toggleAutoRunner()" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-black text-white text-[11px] font-bold transition spring-press cursor-pointer flex items-center gap-1 shadow-xs">
                 <span id="runner-btn-label">▶ Auto Post</span>
@@ -329,6 +334,23 @@
               <div id="profile-progress-bar" class="bg-slate-900 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
             </div>
           </div>
+        </div>
+
+        <!-- Extension Auto-Post Setup Card -->
+        <div class="bg-white rounded-3xl p-5 border border-sky-200/80 shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-bold text-sky-700 uppercase tracking-wider">⚡ 100% Zero-Click Auto-Post Setup</div>
+            <span class="text-[10px] font-bold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">One-Time</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed mb-2.5">
+            To automatically click the <b>Post</b> button inside <code class="bg-slate-100 px-1 rounded">x.com</code> popup windows without pressing Ctrl+Enter:
+          </p>
+          <ol class="text-[11px] text-slate-600 space-y-1 list-decimal list-inside">
+            <li>Open <code class="bg-slate-100 px-1 rounded font-mono text-slate-800">chrome://extensions</code> in Chrome / Edge.</li>
+            <li>Enable <b>Developer mode</b> (top-right toggle).</li>
+            <li>Click <b>Load unpacked</b> and select the <code class="bg-slate-100 px-1 rounded font-mono text-slate-800">x-autopost-extension</code> folder.</li>
+            <li>Make sure you are logged into X, then click <b>▶ Auto Post</b>!</li>
+          </ol>
         </div>
 
         <!-- Trending Hashtag Pack Info -->
@@ -828,7 +850,9 @@
       if (!job) return false;
 
       const tweetText = buildTweetText(job);
-      const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+      const autoClick = document.getElementById("runner-autoclick-toggle")?.checked ?? true;
+      const hashSuffix = autoClick ? "#artha_autopost=1" : "";
+      const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(tweetText)}${hashSuffix}`;
       const win = openXPopupWindow(intentUrl);
 
       if (!win) {
